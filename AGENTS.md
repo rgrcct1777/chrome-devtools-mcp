@@ -17,3 +17,9 @@ This repository contains an MCP server and CLI for Chrome DevTools.
 - Do not use `// @ts-nocheck` comments.
 - Do not use `// @ts-expect-error` comments.
 - Prefer `for..of` instead of `forEach`.
+
+## Cursor Cloud specific instructions
+
+- **Node 24 is required.** The `package.json` scripts (e.g. `prepare`, `post-build.ts`) run `.ts` files directly via `node`, which needs native type stripping (Node 22.18+/24, per `.nvmrc`). In this VM the default `node` is already Node 24 (via symlinks in `/usr/local/cargo/bin` that shadow an older Node on `PATH`). If `npm ci`/`npm run build` ever fail with `ERR_UNKNOWN_FILE_EXTENSION` for a `.ts` file, the active `node` is too old — use the Node 24 from nvm.
+- **Chrome is provided by Puppeteer.** `npm ci` auto-downloads a matching Chrome into `~/.cache/puppeteer`. Tests and the CLI launch it headless and work as the non-root `ubuntu` user without `--no-sandbox`. A system Google Chrome is also installed (`google-chrome`).
+- **Running the app:** standard scripts in `package.json`. After `npm run build`, run the CLI with `node build/src/bin/chrome-devtools.js <tool>` (e.g. `new_page <url>`, `take_screenshot --filePath ...`) — it auto-starts the MCP server daemon + a headless browser. The raw MCP server (stdio) runs via `npm run start`. Lint/test/build are `npm run check-format` / `npm run test` / `npm run build`.
